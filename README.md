@@ -1,7 +1,7 @@
 # ⚡ Smart Notification System
 
 A full-stack web application for intelligent email notification management.
-Built with Flask · SQLite · SendGrid · Dark Anime UI.
+Built with Flask · SQLite · SendGrid · Dark UI.
 
 ---
 
