@@ -1,0 +1,203 @@
+/* =============================================================================
+   history.css — Notification History Page Styles
+   Depends on: base.css (variables, .card, .badge, .empty-state, .qaction)
+   Used by: templates/history.html
+============================================================================= */
+
+
+/* ─────────────────────────────────────────────────────────────
+   FILTER BAR  (All · Sent · Scheduled · Failed tabs)
+───────────────────────────────────────────────────────────── */
+.filter-bar {
+  display     : flex;
+  flex-wrap   : wrap;
+  gap         : 10px;
+  margin-bottom: 20px;
+}
+
+.filter-tab {
+  padding       : 8px 20px;
+  background    : rgba(8,8,28,.8);
+  border        : 1px solid var(--clr-border);
+  border-radius : 8px;
+  color         : var(--clr-text-dim);
+  font-size     : 13px;
+  font-weight   : 700;
+  letter-spacing: .5px;
+  transition    : all var(--dur) var(--ease);
+}
+.filter-tab:hover,
+.filter-tab--active {
+  border-color : var(--clr-purple);
+  background   : rgba(124,58,237,.1);
+  color        : var(--clr-purple-lt);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   NOTIFICATION LIST
+───────────────────────────────────────────────────────────── */
+.history-list {
+  display        : flex;
+  flex-direction : column;
+  gap            : 12px;
+}
+
+
+/* ── Single notification item ─────────────────────────────── */
+.history-item {
+  display       : flex;
+  align-items   : flex-start;
+  gap           : 16px;
+  padding       : 20px 22px;
+  background    : rgba(13,13,34,.82);
+  border        : 1px solid var(--clr-border);
+  border-radius : var(--radius-card);
+  backdrop-filter: blur(10px);
+  transition    : border-color var(--dur) var(--ease),
+                  transform   var(--dur) var(--ease),
+                  opacity     var(--dur) var(--ease);
+}
+.history-item:hover {
+  border-color : var(--clr-border-hi);
+  transform    : translateY(-2px);
+}
+
+/* Fade-out animation triggered by history.js on delete */
+.history-item--removing {
+  opacity   : 0;
+  transform : translateX(32px);
+}
+
+/* Status icon column */
+.history-item__icon {
+  font-size  : 26px;
+  flex-shrink: 0;
+  margin-top : 2px;
+  line-height: 1;
+}
+
+/* Body column (subject, meta, message, error) */
+.history-item__body { flex: 1; min-width: 0; }
+
+.history-item__subject {
+  font-size   : 15px;
+  font-weight : 700;
+  color       : var(--clr-text);
+  margin-bottom: 6px;
+  white-space : nowrap;
+  overflow    : hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item__meta {
+  display     : flex;
+  flex-wrap   : wrap;
+  gap         : 14px;
+  font-family : var(--font-mono);
+  font-size   : 11px;
+  color       : var(--clr-text-muted);
+  margin-bottom: 8px;
+}
+
+.history-item__message {
+  font-size   : 13px;
+  color       : var(--clr-text-dim);
+  line-height : 1.55;
+}
+
+/* Error block (only shown when status=failed) */
+.history-item__error {
+  margin-top    : 8px;
+  padding       : 6px 12px;
+  background    : rgba(239,68,68,.08);
+  border        : 1px solid rgba(239,68,68,.2);
+  border-radius : 8px;
+  font-size     : 12px;
+  color         : #f87171;
+}
+
+/* Right column: badge + delete button */
+.history-item__actions {
+  display        : flex;
+  flex-direction : column;
+  align-items    : flex-end;
+  gap            : 10px;
+  flex-shrink    : 0;
+}
+
+/* Delete button */
+.delete-btn {
+  background    : none;
+  border        : 1px solid rgba(239,68,68,.22);
+  border-radius : 7px;
+  padding       : 6px 10px;
+  color         : #f87171;
+  font-size     : 15px;
+  cursor        : pointer;
+  transition    : all var(--dur) var(--ease);
+}
+.delete-btn:hover {
+  background   : rgba(239,68,68,.1);
+  border-color : rgba(239,68,68,.5);
+  transform    : scale(1.1);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   PAGINATION
+───────────────────────────────────────────────────────────── */
+.pagination {
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  gap             : 18px;
+  margin-top      : 28px;
+}
+
+.page-btn {
+  padding       : 8px 22px;
+  background    : rgba(124,58,237,.14);
+  border        : 1px solid var(--clr-border);
+  border-radius : 8px;
+  color         : var(--clr-purple-lt);
+  font-weight   : 700;
+  font-size     : 13px;
+  transition    : all var(--dur) var(--ease);
+}
+.page-btn:hover {
+  background   : rgba(124,58,237,.25);
+  border-color : var(--clr-purple);
+  color        : white;
+}
+
+.page-info {
+  font-family    : var(--font-mono);
+  font-size      : 12px;
+  color          : var(--clr-text-muted);
+  letter-spacing : 1px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   EMPTY CARD  (wraps .empty-state when no results)
+───────────────────────────────────────────────────────────── */
+.empty-card { margin-top: 24px; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .history-item {
+    flex-direction : column;
+    gap            : 12px;
+  }
+  .history-item__actions {
+    flex-direction : row;
+    align-items    : center;
+  }
+  .history-item__subject {
+    white-space : normal;
+  }
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!--
+  base.html — Shared Layout
+  All authenticated pages extend this template.
+  Provides: animated background, sidebar nav, top bar, content slot.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Smart Notify{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- Global stylesheet (variables, reset, layout, sidebar, top bar) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}" />
+
+  <!-- Page-specific stylesheet injected by child templates -->
+  {% block page_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       ANIMATED BACKGROUND
+       Stars + nebula blobs + perspective grid
+  ═══════════════════════════════════════════════ -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-stars"></div>
+    <div class="bg-nebula bg-nebula--1"></div>
+    <div class="bg-nebula bg-nebula--2"></div>
+    <div class="bg-nebula bg-nebula--3"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="js-particles"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SIDEBAR NAV
+  ═══════════════════════════════════════════════ -->
+  <aside class="sidebar" id="js-sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar__logo">
+      <span class="sidebar__logo-icon">⚡</span>
+      <div>
+        <span class="sidebar__logo-main">SMART</span>
+        <span class="sidebar__logo-sub">NOTIFY</span>
+      </div>
+    </div>
+
+    <!-- Anime mascot character (inline SVG for zero HTTP request) -->
+    <div class="sidebar__mascot">
+      <div class="mascot__bubble">Ready to notify! 🚀</div>
+      <svg viewBox="0 0 120 180" class="mascot__svg" xmlns="http://www.w3.org/2000/svg" aria-label="Anime mascot character">
+        <!-- Shadow -->
+        <ellipse cx="60" cy="174" rx="32" ry="7" fill="#7c3aed" opacity="0.2"/>
+        <!-- Legs -->
+        <rect x="46" y="132" width="11" height="38" rx="5.5" fill="#1e1b4b"/>
+        <rect x="63" y="132" width="11" height="38" rx="5.5" fill="#1e1b4b"/>
+        <!-- Shoes -->
+        <ellipse cx="51"  cy="170" rx="9" ry="5" fill="#7c3aed"/>
+        <ellipse cx="68"  cy="170" rx="9" ry="5" fill="#7c3aed"/>
+        <!-- Body -->
+        <rect x="36" y="82" width="48" height="54" rx="10" fill="#312e81"/>
+        <rect x="36" y="82" width="22" height="54" rx="10" fill="#3730a3"/>
+        <!-- Jacket centre line -->
+        <line x1="58" y1="82" x2="58" y2="136" stroke="#7c3aed" stroke-width="1.5"/>
+        <!-- Buttons -->
+        <circle cx="58" cy="96"  r="2.5" fill="#a78bfa"/>
+        <circle cx="58" cy="109" r="2.5" fill="#a78bfa"/>
+        <circle cx="58" cy="122" r="2.5" fill="#a78bfa"/>
+        <!-- Belt -->
+        <rect x="36" y="120" width="48" height="6" rx="3" fill="#7c3aed"/>
+        <rect x="54" y="120" width="12" height="6" rx="2" fill="#c4b5fd"/>
+        <!-- Arms -->
+        <rect x="20" y="84" width="17" height="10" rx="5" fill="#312e81" transform="rotate(22 20 84)"/>
+        <rect x="83" y="84" width="17" height="10" rx="5" fill="#312e81" transform="rotate(-22 83 84)"/>
+        <!-- Hands -->
+        <circle cx="17" cy="102" r="7" fill="#fcd9b0"/>
+        <circle cx="103" cy="102" r="7" fill="#fcd9b0"/>
+        <!-- Neck -->
+        <rect x="53" y="66" width="14" height="18" rx="5" fill="#fcd9b0"/>
+        <!-- Head -->
+        <ellipse cx="60" cy="50" rx="27" ry="29" fill="#fcd9b0"/>
+        <!-- Hair -->
+        <ellipse cx="60" cy="26" rx="27" ry="13" fill="#1e1b4b"/>
+        <rect x="33" y="26" width="54" height="18" fill="#1e1b4b"/>
+        <!-- Hair spikes -->
+        <polygon points="38,30 32,6 46,24"  fill="#312e81"/>
+        <polygon points="54,24 48,2 62,22"  fill="#4338ca"/>
+        <polygon points="70,22 64,4 78,22"  fill="#312e81"/>
+        <polygon points="82,28 78,8 88,24"  fill="#312e81"/>
+        <!-- Side hair -->
+        <rect x="33" y="40" width="8" height="26" rx="4" fill="#1e1b4b"/>
+        <rect x="79" y="40" width="8" height="26" rx="4" fill="#1e1b4b"/>
+        <!-- Eyes (white) -->
+        <ellipse cx="48" cy="50" rx="8"  ry="9"  fill="white"/>
+        <ellipse cx="72" cy="50" rx="8"  ry="9"  fill="white"/>
+        <!-- Iris -->
+        <circle cx="49" cy="51" r="5.5" fill="#6d28d9"/>
+        <circle cx="73" cy="51" r="5.5" fill="#6d28d9"/>
+        <!-- Pupils -->
+        <circle cx="50" cy="51" r="2.5" fill="#1e1b4b"/>
+        <circle cx="74" cy="51" r="2.5" fill="#1e1b4b"/>
+        <!-- Eye shines -->
+        <circle cx="52" cy="48" r="1.8" fill="white"/>
+        <circle cx="76" cy="48" r="1.8" fill="white"/>
+        <!-- Eyebrows -->
+        <path d="M40 40 Q48 36 56 40" stroke="#1e1b4b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M64 40 Q72 36 80 40" stroke="#1e1b4b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Blush -->
+        <ellipse cx="40" cy="56" rx="5.5" ry="4" fill="#f9a8d4" opacity="0.5"/>
+        <ellipse cx="80" cy="56" rx="5.5" ry="4" fill="#f9a8d4" opacity="0.5"/>
+        <!-- Smile -->
+        <path d="M52 63 Q60 71 68 63" stroke="#c084fc" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Collar -->
+        <polygon points="53,76 60,84 67,76" fill="#e0e7ff"/>
+        <polygon points="53,76 58,84 60,76" fill="white"/>
+        <!-- Headband -->
+        <rect x="34" y="33" width="52" height="6" rx="3" fill="#4338ca" opacity="0.8"/>
+        <ellipse cx="60" cy="36" rx="7" ry="5.5" fill="#7c3aed"/>
+        <ellipse cx="60" cy="36" rx="3.5" ry="2.5" fill="#c4b5fd"/>
+      </svg>
+    </div>
+
+    <!-- Navigation links -->
+    <nav class="sidebar__nav" aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}"
+         class="nav-link {% if request.endpoint == 'dashboard' %}nav-link--active{% endif %}">
+        <span class="nav-link__icon">◈</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('send') }}"
+         class="nav-link {% if request.endpoint == 'send' %}nav-link--active{% endif %}">
+        <span class="nav-link__icon">✦</span>
+        <span>Send Notification</span>
+      </a>
+      <a href="{{ url_for('history') }}"
+         class="nav-link {% if request.endpoint == 'history' %}nav-link--active{% endif %}">
+        <span class="nav-link__icon">◉</span>
+        <span>History</span>
+      </a>
+      <a href="{{ url_for('logout') }}" class="nav-link nav-link--danger">
+        <span class="nav-link__icon">⊗</span>
+        <span>Logout</span>
+      </a>
+    </nav>
+
+    <!-- Logged-in user badge -->
+    <div class="sidebar__user">
+      <div class="user-badge__avatar">{{ session.username[0].upper() }}</div>
+      <div>
+        <div class="user-badge__name">{{ session.username }}</div>
+        <div class="user-badge__role">OPERATOR</div>
+      </div>
+    </div>
+
+  </aside><!-- /sidebar -->
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ═══════════════════════════════════════════════ -->
+  <div class="main-wrap" id="js-main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="topbar__menu-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar">☰</button>
+      <h1 class="topbar__title">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="topbar__status">
+        <span class="topbar__status-dot" aria-hidden="true"></span>
+        <span class="topbar__status-text" id="js-status-text">SYSTEM ONLINE</span>
+      </div>
+    </header>
+
+    <!-- Page content slot -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div><!-- /main-wrap -->
+
+  <!-- Global JS (particles, sidebar, animations) -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  <!-- Page-specific JS injected by child templates -->
+  {% block page_js %}{% endblock %}
+
+</body>
+</html>

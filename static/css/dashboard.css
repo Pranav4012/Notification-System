@@ -1,0 +1,167 @@
+/* =============================================================================
+   dashboard.css — Dashboard Page Styles
+   Depends on: base.css (variables, .card, .badge, .qaction, .empty-state)
+   Used by: templates/dashboard.html
+============================================================================= */
+
+
+/* ─────────────────────────────────────────────────────────────
+   PAGE LAYOUT  (vertical stack of sections)
+───────────────────────────────────────────────────────────── */
+.page-content {
+  display        : flex;
+  flex-direction : column;
+  gap            : 24px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   ROW 1 — STAT CARDS GRID
+───────────────────────────────────────────────────────────── */
+.stats-row {
+  display               : grid;
+  grid-template-columns : repeat(4, 1fr);
+  gap                   : 16px;
+}
+
+/* Individual stat card */
+.stat-card {
+  position       : relative;
+  display        : flex;
+  align-items    : center;
+  gap            : 16px;
+  padding        : 24px 20px;
+  background     : rgba(13,13,34,.82);
+  border         : 1px solid var(--clr-border);
+  border-radius  : var(--radius-card);
+  overflow       : hidden;
+  transition     : transform var(--dur) var(--ease),
+                   border-color var(--dur) var(--ease);
+}
+.stat-card:hover {
+  transform    : translateY(-4px);
+  border-color : var(--clr-border-hi);
+}
+
+/* Background glow tint per colour variant */
+.stat-card__glow {
+  position       : absolute;
+  inset          : 0;
+  border-radius  : inherit;
+  pointer-events : none;
+}
+.stat-card--purple .stat-card__glow { background: rgba(124,58,237,.07);  }
+.stat-card--green  .stat-card__glow { background: rgba(16,185,129,.07);  }
+.stat-card--orange .stat-card__glow { background: rgba(245,158,11,.07);  }
+.stat-card--red    .stat-card__glow { background: rgba(239,68,68,.07);   }
+
+/* Left icon */
+.stat-card__icon {
+  font-size  : 30px;
+  position   : relative;
+  z-index    : 1;
+  flex-shrink: 0;
+}
+
+/* Text block */
+.stat-card__info  { position: relative; z-index: 1; }
+.stat-card__number {
+  font-family : var(--font-display);
+  font-size   : 34px;
+  font-weight : 900;
+  color       : white;
+  line-height : 1;
+  /* Animated by dashboard.js counter */
+}
+.stat-card__label {
+  font-family    : var(--font-mono);
+  font-size      : 10px;
+  letter-spacing : 2px;
+  color          : var(--clr-text-dim);
+  margin-top     : 4px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   ROW 2 — CHART  +  QUICK ACTIONS  (two columns)
+───────────────────────────────────────────────────────────── */
+.mid-row {
+  display               : grid;
+  grid-template-columns : 1fr 300px;
+  gap                   : 24px;
+}
+
+/* Chart canvas */
+.mid-row canvas {
+  display : block;
+  /* height controlled by the canvas height attribute in HTML */
+}
+
+/* Quick actions stack */
+.quick-actions {
+  display        : flex;
+  flex-direction : column;
+  gap            : 10px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   ROW 3 — RECENT NOTIFICATIONS TABLE
+───────────────────────────────────────────────────────────── */
+.recent-card { /* extends .card */ }
+
+/* Table */
+.recent-table {
+  width           : 100%;
+  border-collapse : collapse;
+}
+.recent-table thead th {
+  padding        : 12px 0;
+  border-bottom  : 1px solid var(--clr-border);
+  font-family    : var(--font-mono);
+  font-size      : 10px;
+  letter-spacing : 2px;
+  color          : var(--clr-text-muted);
+  text-align     : left;
+  font-weight    : 400;
+}
+.recent-table tbody tr {
+  border-bottom : 1px solid rgba(124,58,237,.06);
+  transition    : background var(--dur) var(--ease);
+}
+.recent-table tbody tr:hover {
+  background : rgba(124,58,237,.05);
+}
+.recent-table tbody td {
+  padding   : 14px 0;
+  font-size : 13px;
+  color     : var(--clr-text-dim);
+}
+
+/* Subject column */
+.recent-table__subject { font-weight: 700; color: var(--clr-text); }
+
+/* Time column */
+.recent-table__time {
+  font-family : var(--font-mono);
+  font-size   : 11px;
+  color       : var(--clr-text-muted);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .mid-row   { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+
+  /* Hide recipients + time on very small screens */
+  .recent-table th:nth-child(2),
+  .recent-table th:nth-child(4),
+  .recent-table td:nth-child(2),
+  .recent-table td:nth-child(4) { display: none; }
+}

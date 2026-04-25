@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{#
+  dashboard.html — Main Dashboard
+  Extends base.html (sidebar + top bar + background).
+  Shows: 4 stat cards, 7-day activity chart, quick actions, recent 5 notifications.
+  JS lives in static/js/dashboard.js
+  CSS lives in static/css/dashboard.css
+#}
+
+{% block title %}Dashboard — Smart Notify{% endblock %}
+{% block page_title %}COMMAND CENTER{% endblock %}
+
+{% block page_css %}
+  <!-- Dashboard-specific styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════════
+     ROW 1 — Stat Cards
+     Data comes from the `stats` dict passed by app.py
+═══════════════════════════════════════════════ -->
+<section class="stats-row" aria-label="Summary statistics">
+
+  <div class="stat-card stat-card--purple">
+    <div class="stat-card__icon">📡</div>
+    <div class="stat-card__info">
+      <div class="stat-card__number" data-target="{{ stats.total }}">0</div>
+      <div class="stat-card__label">TOTAL SENT</div>
+    </div>
+    <div class="stat-card__glow" aria-hidden="true"></div>
+  </div>
+
+  <div class="stat-card stat-card--green">
+    <div class="stat-card__icon">✅</div>
+    <div class="stat-card__info">
+      <div class="stat-card__number" data-target="{{ stats.sent }}">0</div>
+      <div class="stat-card__label">DELIVERED</div>
+    </div>
+    <div class="stat-card__glow" aria-hidden="true"></div>
+  </div>
+
+  <div class="stat-card stat-card--orange">
+    <div class="stat-card__icon">⏰</div>
+    <div class="stat-card__info">
+      <div class="stat-card__number" data-target="{{ stats.scheduled }}">0</div>
+      <div class="stat-card__label">SCHEDULED</div>
+    </div>
+    <div class="stat-card__glow" aria-hidden="true"></div>
+  </div>
+
+  <div class="stat-card stat-card--red">
+    <div class="stat-card__icon">❌</div>
+    <div class="stat-card__info">
+      <div class="stat-card__number" data-target="{{ stats.failed }}">0</div>
+      <div class="stat-card__label">FAILED</div>
+    </div>
+    <div class="stat-card__glow" aria-hidden="true"></div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     ROW 2 — Activity Chart  +  Quick Actions
+═══════════════════════════════════════════════ -->
+<section class="mid-row">
+
+  <!-- Chart card -->
+  <div class="card">
+    <div class="card__header">
+      <h3 class="card__title">📊 ACTIVITY — LAST 7 DAYS</h3>
+    </div>
+    <div class="card__body">
+      <canvas id="js-chart" height="130" aria-label="Notification activity chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Quick actions card -->
+  <div class="card">
+    <div class="card__header">
+      <h3 class="card__title">⚡ QUICK ACTIONS</h3>
+    </div>
+    <div class="card__body quick-actions">
+      <a href="{{ url_for('send') }}"                      class="qaction qaction--purple">📨 Send Notification</a>
+      <a href="{{ url_for('send') }}?type=scheduled"       class="qaction qaction--orange">⏰ Schedule Message</a>
+      <a href="{{ url_for('history') }}"                   class="qaction qaction--cyan">📋 View Full History</a>
+      <a href="{{ url_for('history') }}?status=failed"     class="qaction qaction--red">🔴 Check Failures</a>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     ROW 3 — Recent Notifications Table
+═══════════════════════════════════════════════ -->
+<section class="card recent-card">
+
+  <div class="card__header">
+    <h3 class="card__title">🕐 RECENT NOTIFICATIONS</h3>
+    <a href="{{ url_for('history') }}" class="card__link">View All →</a>
+  </div>
+
+  {% if recent %}
+  <div class="card__body">
+    <table class="recent-table" aria-label="Recent notifications">
+      <thead>
+        <tr>
+          <th>SUBJECT</th>
+          <th>RECIPIENTS</th>
+          <th>STATUS</th>
+          <th>TIME</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in recent %}
+        <tr>
+          <td class="recent-table__subject">
+            {{ n.subject | truncate(45) }}
+          </td>
+          <td>{{ n.recipient_count }} recipient{{ 's' if n.recipient_count > 1 }}</td>
+          <td>
+            <span class="badge badge--{{ n.status }}">{{ n.status | upper }}</span>
+          </td>
+          <td class="recent-table__time">{{ n.created_at.strftime('%b %d, %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">📭</div>
+    <p>No notifications yet — <a href="{{ url_for('send') }}">send your first one!</a></p>
+  </div>
+  {% endif %}
+
+</section>
+
+{% endblock %}
+
+{% block page_js %}
+  <!-- Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Dashboard logic: stat counter animation + chart fetch -->
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{#
+  history.html — Notification History Log
+  Features:
+    - Status filter tabs (All / Sent / Scheduled / Failed)
+    - Paginated list (10 per page)
+    - Delete individual records via API
+  JS: static/js/history.js
+  CSS: static/css/history.css
+#}
+
+{% block title %}History — Smart Notify{% endblock %}
+{% block page_title %}NOTIFICATION HISTORY{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}" />
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════════
+     Filter Bar
+     Active tab is set by the `status` variable from app.py
+═══════════════════════════════════════════════ -->
+<nav class="filter-bar" aria-label="Filter by status">
+  <a href="{{ url_for('history') }}"
+     class="filter-tab {% if status == 'all' %}filter-tab--active{% endif %}">
+    All
+  </a>
+  <a href="{{ url_for('history', status='sent') }}"
+     class="filter-tab {% if status == 'sent' %}filter-tab--active{% endif %}">
+    ✅ Sent
+  </a>
+  <a href="{{ url_for('history', status='scheduled') }}"
+     class="filter-tab {% if status == 'scheduled' %}filter-tab--active{% endif %}">
+    ⏰ Scheduled
+  </a>
+  <a href="{{ url_for('history', status='failed') }}"
+     class="filter-tab {% if status == 'failed' %}filter-tab--active{% endif %}">
+    ❌ Failed
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     Notification List
+═══════════════════════════════════════════════ -->
+{% if pagination.items %}
+
+  <div class="history-list" id="js-history-list">
+    {% for n in pagination.items %}
+
+    <article class="history-item" id="notif-{{ n.id }}" aria-label="Notification: {{ n.subject }}">
+
+      <!-- Status icon -->
+      <div class="history-item__icon">
+        {% if n.status == 'sent'      %}✅
+        {% elif n.status == 'failed'  %}❌
+        {% elif n.status == 'scheduled' %}⏰
+        {% else %}⏳
+        {% endif %}
+      </div>
+
+      <!-- Main content -->
+      <div class="history-item__body">
+        <h4 class="history-item__subject">{{ n.subject }}</h4>
+
+        <!-- Meta row -->
+        <div class="history-item__meta">
+          <span>📧 {{ n.recipient_count }} recipient{{ 's' if n.recipient_count > 1 }}</span>
+          <span>🕐 Created: {{ n.created_at.strftime('%b %d, %Y  %H:%M') }}</span>
+          {% if n.notification_type == 'scheduled' and n.scheduled_at %}
+            <span>📅 Scheduled: {{ n.scheduled_at.strftime('%b %d, %Y  %H:%M') }}</span>
+          {% endif %}
+          {% if n.sent_at %}
+            <span>✈️ Sent: {{ n.sent_at.strftime('%b %d, %Y  %H:%M') }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Message preview -->
+        <p class="history-item__message">
+          {{ n.message | truncate(130) }}
+        </p>
+
+        <!-- Error (if failed) -->
+        {% if n.error_message %}
+        <div class="history-item__error">
+          ⚠️ {{ n.error_message | truncate(120) }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right: badge + delete -->
+      <div class="history-item__actions">
+        <span class="badge badge--{{ n.status }}">{{ n.status | upper }}</span>
+        <button class="delete-btn"
+                onclick="deleteNotification({{ n.id }})"
+                aria-label="Delete notification {{ n.id }}"
+                title="Delete record">
+          🗑
+        </button>
+      </div>
+
+    </article>
+    {% endfor %}
+  </div>
+
+  <!-- ── Pagination ──────────────────────────────────── -->
+  {% if pagination.pages > 1 %}
+  <nav class="pagination" aria-label="Page navigation">
+    {% if pagination.has_prev %}
+      <a class="page-btn"
+         href="{{ url_for('history', page=pagination.prev_num, status=status) }}">
+        ← Prev
+      </a>
+    {% endif %}
+
+    <span class="page-info">
+      Page {{ pagination.page }} of {{ pagination.pages }}
+    </span>
+
+    {% if pagination.has_next %}
+      <a class="page-btn"
+         href="{{ url_for('history', page=pagination.next_num, status=status) }}">
+        Next →
+      </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+{% else %}
+  <!-- Empty state -->
+  <div class="card empty-card">
+    <div class="empty-state">
+      <div class="empty-state__icon">📭</div>
+      <h3 class="empty-state__title">No notifications found</h3>
+      <p class="empty-state__text">
+        {% if status != 'all' %}
+          No <strong>{{ status }}</strong> notifications yet.
+        {% else %}
+          You haven't sent any notifications yet.
+        {% endif %}
+      </p>
+      <a href="{{ url_for('send') }}" class="qaction qaction--purple" style="margin-top:20px; display:inline-flex;">
+        📨 Send Your First Notification
+      </a>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}
+
+{% block page_js %}
+  <!-- History page logic: delete with animation, confirmation -->
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,241 @@
+/* =============================================================================
+   auth.css — Login & Register Page Styles
+   Depends on: base.css (variables, .field__*, .bg-canvas)
+   Used by: templates/auth.html
+============================================================================= */
+
+
+/* ─────────────────────────────────────────────────────────────
+   PAGE LAYOUT  (two-column: left character · right form)
+───────────────────────────────────────────────────────────── */
+.auth-page {
+  display    : flex;
+  min-height : 100vh;
+  position   : relative;
+  z-index    : 1;
+}
+
+/* ── Left panel ───────────────────────────────────────────── */
+.auth-panel--left {
+  flex           : 1;
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  justify-content: center;
+  padding        : 48px 40px;
+  position       : relative;
+  overflow       : hidden;
+  border-right   : 1px solid var(--clr-border);
+  /* Subtle purple gradient behind character */
+  background: linear-gradient(
+    155deg,
+    rgba(76,29,149,.12) 0%,
+    rgba(8,8,28,.5)     100%
+  );
+}
+/* Radial glow behind character */
+.auth-panel--left::before {
+  content  : '';
+  position : absolute;
+  inset    : 0;
+  background: radial-gradient(circle at 50% 45%, rgba(124,58,237,.1), transparent 60%);
+}
+
+/* ── Right panel ──────────────────────────────────────────── */
+.auth-panel--right {
+  width          : 480px;
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  padding        : 40px 32px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   SPEECH BUBBLE  (above the anime character)
+───────────────────────────────────────────────────────────── */
+.auth-bubble {
+  position       : relative;
+  z-index        : 1;
+  background     : rgba(124,58,237,.14);
+  border         : 1px solid var(--clr-border-hi);
+  border-radius  : 16px 16px 16px 0;
+  padding        : 12px 20px;
+  font-size      : 14px;
+  line-height    : 1.55;
+  color          : var(--clr-purple-lt);
+  text-align     : center;
+  margin-bottom  : 18px;
+  max-width      : 300px;
+  animation      : bubble-sway 3.5s ease-in-out infinite;
+}
+@keyframes bubble-sway {
+  0%, 100% { transform: translateY(0);    }
+  50%      { transform: translateY(-8px); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LARGE ANIME SVG CHARACTER
+───────────────────────────────────────────────────────────── */
+.auth-anime-svg {
+  width     : 220px;
+  position  : relative;
+  z-index   : 1;
+  filter    : drop-shadow(0 0 22px rgba(124,58,237,.5));
+  animation : char-hover 4.5s ease-in-out infinite;
+}
+@keyframes char-hover {
+  0%, 100% { transform: translateY(0) rotate(-1deg);  }
+  50%      { transform: translateY(-14px) rotate(1deg); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BRAND TAGLINE  (below the character)
+───────────────────────────────────────────────────────────── */
+.auth-tagline {
+  position   : relative;
+  z-index    : 1;
+  text-align : center;
+  margin-top : 28px;
+}
+.auth-tagline__title {
+  font-family    : var(--font-display);
+  font-size      : 20px;
+  font-weight    : 900;
+  letter-spacing : 4px;
+  background     : linear-gradient(135deg, #fff, var(--clr-purple-lt));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.auth-tagline__sub {
+  margin-top     : 6px;
+  font-size      : 13px;
+  letter-spacing : 2px;
+  color          : var(--clr-text-muted);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   AUTH CARD  (the form container on the right)
+───────────────────────────────────────────────────────────── */
+.auth-card {
+  width           : 100%;
+  background      : rgba(13,13,34,.92);
+  border          : 1px solid var(--clr-border);
+  border-radius   : 20px;
+  padding         : 36px 32px;
+  backdrop-filter : blur(20px);
+}
+
+/* Card header */
+.auth-card__header { text-align: center; margin-bottom: 24px; }
+.auth-card__icon   {
+  display     : block;
+  font-size   : 38px;
+  margin-bottom: 12px;
+  filter      : drop-shadow(0 0 14px var(--clr-purple));
+  animation   : icon-glow 3s ease-in-out infinite alternate;
+}
+@keyframes icon-glow {
+  from { filter: drop-shadow(0 0 10px var(--clr-purple));   }
+  to   { filter: drop-shadow(0 0 22px var(--clr-purple-lt));}
+}
+.auth-card__title {
+  font-family    : var(--font-display);
+  font-size      : 18px;
+  font-weight    : 900;
+  letter-spacing : 3px;
+  color          : white;
+  margin-bottom  : 6px;
+}
+.auth-card__subtitle {
+  font-size : 13px;
+  color     : var(--clr-text-muted);
+}
+
+/* ── Tab switcher ─────────────────────────────────────────── */
+.auth-tabs {
+  display        : flex;
+  background     : rgba(8,8,28,.8);
+  border         : 1px solid var(--clr-border);
+  border-radius  : 10px;
+  overflow       : hidden;
+  margin-bottom  : 20px;
+}
+.auth-tab {
+  flex        : 1;
+  padding     : 10px;
+  background  : none;
+  border      : none;
+  color       : var(--clr-text-dim);
+  font-size   : 13px;
+  font-weight : 700;
+  letter-spacing: 1px;
+  cursor      : pointer;
+  transition  : all var(--dur) var(--ease);
+}
+.auth-tab--active {
+  background : linear-gradient(135deg, rgba(124,58,237,.3), rgba(124,58,237,.1));
+  color      : var(--clr-purple-lt);
+}
+
+/* ── Feedback message ─────────────────────────────────────── */
+.auth-msg {
+  display       : none;   /* shown by auth.js */
+  padding       : 11px 16px;
+  border-radius : 10px;
+  font-size     : 13px;
+  font-weight   : 600;
+  margin-bottom : 16px;
+}
+.auth-msg--error   { background: rgba(239,68,68,.1);  border: 1px solid rgba(239,68,68,.3);  color: #f87171; }
+.auth-msg--success { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3); color: #34d399; }
+
+/* ── Form layout ──────────────────────────────────────────── */
+.auth-form {
+  display        : flex;
+  flex-direction : column;
+  gap            : 16px;
+}
+
+/* ── Submit button ────────────────────────────────────────── */
+.auth-btn {
+  width          : 100%;
+  padding        : 14px;
+  background     : linear-gradient(135deg, var(--clr-purple), #6d28d9);
+  border         : none;
+  border-radius  : var(--radius-btn);
+  color          : white;
+  font-family    : var(--font-display);
+  font-size      : 13px;
+  font-weight    : 700;
+  letter-spacing : 2px;
+  cursor         : pointer;
+  position       : relative;
+  overflow       : hidden;
+  transition     : transform var(--dur) var(--ease),
+                   box-shadow var(--dur) var(--ease),
+                   opacity var(--dur) var(--ease);
+}
+.auth-btn:hover {
+  transform  : translateY(-2px);
+  box-shadow : 0 8px 24px rgba(124,58,237,.4);
+}
+.auth-btn--green {
+  background : linear-gradient(135deg, #059669, #0d9488);
+}
+.auth-btn--green:hover { box-shadow: 0 8px 24px rgba(5,150,105,.35); }
+.auth-btn.auth-btn--loading { opacity: .65; cursor: not-allowed; transform: none; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE — hide left panel on very small screens
+───────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .auth-panel--left  { display: none; }
+  .auth-panel--right { width: 100%; }
+}
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 20px; }
+}

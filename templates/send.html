@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{#
+  send.html — Compose & Send Notification
+  Features:
+    - Immediate vs Scheduled toggle
+    - Single vs Bulk recipient mode
+    - Live email preview panel
+    - Character counter on message
+  JS: static/js/send.js
+  CSS: static/css/send.css
+#}
+
+{% block title %}Send Notification — Smart Notify{% endblock %}
+{% block page_title %}SEND NOTIFICATION{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/send.css') }}" />
+{% endblock %}
+
+{% block content %}
+
+<div class="send-layout">
+
+  <!-- ═══════════════════════════════════════════════
+       LEFT — Compose Form
+  ═══════════════════════════════════════════════ -->
+  <div class="card compose-card">
+
+    <div class="card__header">
+      <h3 class="card__title">✦ COMPOSE NOTIFICATION</h3>
+    </div>
+
+    <div class="card__body compose-body">
+
+      <!-- ── Delivery Type Toggle ───────────────────────── -->
+      <div class="toggle-group" role="group" aria-label="Delivery type">
+        <button class="toggle-btn toggle-btn--active" id="btn-immediate"
+                onclick="setDeliveryType('immediate')">
+          ⚡ Immediate
+        </button>
+        <button class="toggle-btn" id="btn-scheduled"
+                onclick="setDeliveryType('scheduled')">
+          ⏰ Scheduled
+        </button>
+      </div>
+
+      <!-- Feedback message (shown after send attempt) -->
+      <div class="send-msg" id="js-send-msg" role="alert" aria-live="polite"></div>
+
+      <!-- ── Recipients ──────────────────────────────────── -->
+      <div class="field">
+        <label class="field__label">RECIPIENTS <span class="req">*</span></label>
+
+        <!-- Single / Bulk mode pills -->
+        <div class="mode-pills" role="group" aria-label="Recipient mode">
+          <button class="mode-pill mode-pill--active" id="pill-single"
+                  onclick="setRecipientMode('single')">Single</button>
+          <button class="mode-pill" id="pill-bulk"
+                  onclick="setRecipientMode('bulk')">Bulk</button>
+        </div>
+
+        <!-- Single email input -->
+        <div id="wrap-single">
+          <div class="field__input-wrap">
+            <span class="field__icon">@</span>
+            <input class="field__input" type="email" id="f-single-email"
+                   placeholder="recipient@example.com" />
+          </div>
+        </div>
+
+        <!-- Bulk textarea (hidden by default) -->
+        <div id="wrap-bulk" style="display:none">
+          <textarea class="field__textarea" id="f-bulk-emails" rows="4"
+                    placeholder="One email per line, or comma-separated:&#10;alice@example.com&#10;bob@example.com"
+                    oninput="renderEmailTags()"></textarea>
+          <!-- Parsed email tags preview -->
+          <div class="email-tags" id="js-email-tags"></div>
+        </div>
+      </div>
+
+      <!-- ── Subject ──────────────────────────────────────── -->
+      <div class="field">
+        <label class="field__label" for="f-subject">SUBJECT <span class="req">*</span></label>
+        <div class="field__input-wrap">
+          <span class="field__icon">✦</span>
+          <input class="field__input" type="text" id="f-subject"
+                 placeholder="Notification subject…" maxlength="200"
+                 oninput="updatePreview()" />
+        </div>
+      </div>
+
+      <!-- ── Message ─────────────────────────────────────── -->
+      <div class="field">
+        <label class="field__label" for="f-message">MESSAGE <span class="req">*</span></label>
+        <div class="field__textarea-wrap">
+          <textarea class="field__textarea" id="f-message" rows="6" maxlength="2000"
+                    placeholder="Write your notification message here…"
+                    oninput="updatePreview(); updateCharCount(this)"></textarea>
+          <span class="char-counter">
+            <span id="js-char-count">0</span>/2000
+          </span>
+        </div>
+      </div>
+
+      <!-- ── Schedule Date/Time (hidden unless Scheduled mode) ── -->
+      <div class="field" id="js-schedule-group" style="display:none">
+        <label class="field__label" for="f-schedule-time">SCHEDULE DATE & TIME <span class="req">*</span></label>
+        <div class="field__input-wrap">
+          <span class="field__icon">⏰</span>
+          <input class="field__input field__input--datetime" type="datetime-local"
+                 id="f-schedule-time" />
+        </div>
+      </div>
+
+      <!-- ── Submit Button ───────────────────────────────── -->
+      <button class="send-btn" id="js-send-btn" onclick="submitSend()">
+        <span class="send-btn__icon">📨</span>
+        <span class="send-btn__text" id="js-send-btn-text">SEND NOTIFICATION</span>
+      </button>
+
+    </div><!-- /compose-body -->
+  </div><!-- /compose-card -->
+
+  <!-- ═══════════════════════════════════════════════
+       RIGHT — Live Preview + Tips
+  ═══════════════════════════════════════════════ -->
+  <div class="send-sidebar">
+
+    <!-- Email Preview Card -->
+    <div class="card">
+      <div class="card__header">
+        <h3 class="card__title">👁 LIVE PREVIEW</h3>
+      </div>
+      <div class="card__body preview-body">
+        <div class="email-preview">
+          <div class="email-preview__from">⚡ Smart Notify System</div>
+          <div class="email-preview__subject" id="js-preview-subject">
+            Subject will appear here…
+          </div>
+          <div class="email-preview__message" id="js-preview-message">
+            Your message will appear here…
+          </div>
+          <div class="email-preview__footer">
+            Sent via Smart Notification System
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips Card -->
+    <div class="card tips-card">
+      <div class="card__header">
+        <h3 class="card__title">💡 TIPS</h3>
+      </div>
+      <div class="card__body">
+        <ul class="tips-list">
+          <li>📧 <b>Single</b> mode — one recipient</li>
+          <li>📨 <b>Bulk</b> mode — multiple at once</li>
+          <li>⏰ <b>Schedule</b> for future delivery</li>
+          <li>📝 Keep messages clear and concise</li>
+          <li>🔒 All emails are sent via SendGrid</li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /send-sidebar -->
+
+</div><!-- /send-layout -->
+
+{% endblock %}
+
+{% block page_js %}
+  <!-- Send page logic: form validation, fetch, preview, tags -->
+  <script src="{{ url_for('static', filename='js/send.js') }}"></script>
+  <script>
+    // Pre-activate scheduled mode if URL has ?type=scheduled
+    if (new URLSearchParams(location.search).get('type') === 'scheduled') {
+      setDeliveryType('scheduled');
+    }
+  </script>
+{% endblock %}

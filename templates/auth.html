@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<!--
+  auth.html — Login & Register Pages
+  Rendered by both /login and /register routes.
+  The Jinja variable  `mode`  controls which form is shown ("login" | "register").
+  JavaScript in auth.js handles form submission via fetch() and tab switching.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if mode == 'login' %}Login{% else %}Register{% endif %} — Smart Notify</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- Base variables + reset (shared across all pages) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}" />
+
+  <!-- Auth-specific layout and form styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+</head>
+<body>
+
+  <!-- Animated background (same canvas as base.html) -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-stars"></div>
+    <div class="bg-nebula bg-nebula--1"></div>
+    <div class="bg-nebula bg-nebula--2"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="js-particles"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       AUTH PAGE LAYOUT  (left panel + right form)
+  ═══════════════════════════════════════════════ -->
+  <div class="auth-page">
+
+    <!-- ── Left panel: anime character + tagline ──────────── -->
+    <div class="auth-panel auth-panel--left">
+
+      <!-- Speech bubble -->
+      <div class="auth-bubble" id="js-bubble">
+        {% if mode == 'login' %}
+          Welcome back, Operator! ⚡<br>Ready to send signals?
+        {% else %}
+          Join the system, recruit! 🌟<br>Let's power up together!
+        {% endif %}
+      </div>
+
+      <!-- Large anime character SVG -->
+      <svg viewBox="0 0 200 320" class="auth-anime-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Anime character">
+        <!-- Ground shadow -->
+        <ellipse cx="100" cy="312" rx="50" ry="10" fill="#7c3aed" opacity="0.2"/>
+        <!-- Legs -->
+        <rect x="72" y="228" width="18" height="68" rx="9"  fill="#1e1b4b"/>
+        <rect x="110" y="228" width="18" height="68" rx="9" fill="#1e1b4b"/>
+        <!-- Shoes -->
+        <ellipse cx="81"  cy="296" rx="16" ry="8" fill="#7c3aed"/>
+        <ellipse cx="119" cy="296" rx="16" ry="8" fill="#7c3aed"/>
+        <ellipse cx="79"  cy="295" rx="8"  ry="4" fill="#a78bfa" opacity="0.45"/>
+        <ellipse cx="117" cy="295" rx="8"  ry="4" fill="#a78bfa" opacity="0.45"/>
+        <!-- Body / jacket -->
+        <rect x="58"  y="140" width="84" height="92" rx="15" fill="#312e81"/>
+        <rect x="58"  y="140" width="36" height="92" rx="15" fill="#3730a3"/>
+        <!-- Jacket centre seam -->
+        <line x1="94" y1="140" x2="94" y2="232" stroke="#7c3aed" stroke-width="2.5"/>
+        <!-- Buttons -->
+        <circle cx="94" cy="160" r="4" fill="#a78bfa"/>
+        <circle cx="94" cy="177" r="4" fill="#a78bfa"/>
+        <circle cx="94" cy="194" r="4" fill="#a78bfa"/>
+        <!-- Collar V -->
+        <polygon points="80,142 94,158 108,142" fill="#e0e7ff"/>
+        <polygon points="80,142 88,158 94,142" fill="white"/>
+        <!-- Chest emblem -->
+        <circle cx="94" cy="150" r="8" fill="#7c3aed"/>
+        <text x="94" y="154" text-anchor="middle" fill="white" font-size="9" font-family="Arial">⚡</text>
+        <!-- Belt -->
+        <rect x="58" y="210" width="84" height="10" rx="5" fill="#7c3aed"/>
+        <rect x="87" y="210" width="22" height="10" rx="4" fill="#c4b5fd"/>
+        <rect x="92" y="212" width="12" height="6"  rx="2" fill="#7c3aed"/>
+        <!-- Arms -->
+        <rect x="30" y="144" width="30" height="18" rx="9" fill="#312e81" transform="rotate(24 30 144)"/>
+        <rect x="140" y="144" width="30" height="18" rx="9" fill="#312e81" transform="rotate(-24 140 144)"/>
+        <!-- Hands -->
+        <circle cx="26"  cy="174" r="12" fill="#fcd9b0"/>
+        <circle cx="174" cy="174" r="12" fill="#fcd9b0"/>
+        <!-- Device in right hand (notification screen) -->
+        <rect x="162" y="167" width="24" height="15" rx="3" fill="#1e1b4b"/>
+        <rect x="164" y="169" width="20" height="11" rx="2" fill="#7c3aed" opacity="0.6"/>
+        <line x1="167" y1="172" x2="179" y2="172" stroke="#c4b5fd" stroke-width="1.2"/>
+        <line x1="167" y1="175" x2="175" y2="175" stroke="#c4b5fd" stroke-width="1.2"/>
+        <!-- Neck -->
+        <rect x="85" y="114" width="28" height="30" rx="8" fill="#fcd9b0"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="82" rx="45" ry="50" fill="#fcd9b0"/>
+        <!-- Hair (dark base) -->
+        <ellipse cx="100" cy="42" rx="45" ry="21" fill="#1e1b4b"/>
+        <rect x="55" y="42" width="90" height="28" fill="#1e1b4b"/>
+        <!-- Hair spikes -->
+        <polygon points="62,50 52,12 76,38"  fill="#4338ca"/>
+        <polygon points="84,36 76,4  98,34"  fill="#6d28d9"/>
+        <polygon points="106,34 98,2 120,32" fill="#4338ca"/>
+        <polygon points="122,42 118,14 136,40" fill="#312e81"/>
+        <!-- Side hair panels -->
+        <rect x="55" y="64" width="12" height="44" rx="6" fill="#1e1b4b"/>
+        <rect x="133" y="64" width="12" height="44" rx="6" fill="#1e1b4b"/>
+        <!-- Eyes -->
+        <ellipse cx="82"  cy="84" rx="13" ry="15" fill="white"/>
+        <ellipse cx="118" cy="84" rx="13" ry="15" fill="white"/>
+        <!-- Iris -->
+        <ellipse cx="82"  cy="84" rx="10" ry="12" fill="#6d28d9"/>
+        <ellipse cx="118" cy="84" rx="10" ry="12" fill="#6d28d9"/>
+        <!-- Pupils -->
+        <circle cx="83"  cy="85" r="5" fill="#1e1b4b"/>
+        <circle cx="119" cy="85" r="5" fill="#1e1b4b"/>
+        <!-- Eye shines -->
+        <circle cx="87"  cy="79" r="3.5" fill="white"/>
+        <circle cx="123" cy="79" r="3.5" fill="white"/>
+        <circle cx="80"  cy="87" r="1.5" fill="white" opacity="0.6"/>
+        <circle cx="116" cy="87" r="1.5" fill="white" opacity="0.6"/>
+        <!-- Eyebrows -->
+        <path d="M68 68 Q82 62 94 68"  stroke="#1e1b4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M106 68 Q118 62 132 68" stroke="#1e1b4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- Blush -->
+        <ellipse cx="68"  cy="95" rx="10" ry="7" fill="#f9a8d4" opacity="0.4"/>
+        <ellipse cx="132" cy="95" rx="10" ry="7" fill="#f9a8d4" opacity="0.4"/>
+        <!-- Smile -->
+        <path d="M86 108 Q100 120 114 108" stroke="#c084fc" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Headband -->
+        <rect x="56" y="55" width="88" height="9" rx="4.5" fill="#4338ca" opacity="0.85"/>
+        <!-- Headband gem -->
+        <ellipse cx="100" cy="59"  rx="12" ry="9"   fill="#7c3aed"/>
+        <ellipse cx="100" cy="59"  rx="6"  ry="4.5" fill="#c4b5fd"/>
+        <ellipse cx="100" cy="58"  rx="3"  ry="2"   fill="white" opacity="0.75"/>
+        <!-- Aura ring -->
+        <ellipse cx="100" cy="82" rx="52" ry="57" fill="none" stroke="#7c3aed" stroke-width="1" opacity="0.18" stroke-dasharray="5 4"/>
+      </svg>
+
+      <!-- Brand tagline -->
+      <div class="auth-tagline">
+        <h2 class="auth-tagline__title">SMART NOTIFICATION</h2>
+        <p class="auth-tagline__sub">Secure · Fast · Intelligent</p>
+      </div>
+
+    </div><!-- /left panel -->
+
+    <!-- ── Right panel: form card ──────────────────────────── -->
+    <div class="auth-panel auth-panel--right">
+      <div class="auth-card">
+
+        <!-- Card header -->
+        <div class="auth-card__header">
+          <span class="auth-card__icon">⚡</span>
+          <h2 class="auth-card__title" id="js-card-title">
+            {% if mode == 'login' %}OPERATOR LOGIN{% else %}NEW RECRUIT{% endif %}
+          </h2>
+          <p class="auth-card__subtitle">
+            {% if mode == 'login' %}Access the notification command center{% else %}Create your operator account{% endif %}
+          </p>
+        </div>
+
+        <!-- Tab switcher (Login / Register) -->
+        <div class="auth-tabs">
+          <button class="auth-tab {% if mode=='login' %}auth-tab--active{% endif %}"
+                  onclick="switchTab('login')" id="tab-login">
+            Login
+          </button>
+          <button class="auth-tab {% if mode=='register' %}auth-tab--active{% endif %}"
+                  onclick="switchTab('register')" id="tab-register">
+            Register
+          </button>
+        </div>
+
+        <!-- Feedback message (hidden by default, shown by JS) -->
+        <div class="auth-msg" id="js-auth-msg" role="alert" aria-live="polite"></div>
+
+        <!-- ── LOGIN FORM ──────────────────────── -->
+        <div class="auth-form" id="form-login"
+             style="{% if mode=='register' %}display:none{% endif %}">
+
+          <div class="field">
+            <label class="field__label" for="login-username">USERNAME</label>
+            <div class="field__input-wrap">
+              <span class="field__icon">◈</span>
+              <input class="field__input" type="text" id="login-username"
+                     placeholder="Enter your username" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="login-password">PASSWORD</label>
+            <div class="field__input-wrap">
+              <span class="field__icon">◉</span>
+              <input class="field__input" type="password" id="login-password"
+                     placeholder="Enter your password" autocomplete="current-password" />
+            </div>
+          </div>
+
+          <button class="auth-btn" id="btn-login" onclick="submitLogin()">
+            INITIATE LOGIN
+          </button>
+        </div><!-- /login form -->
+
+        <!-- ── REGISTER FORM ───────────────────── -->
+        <div class="auth-form" id="form-register"
+             style="{% if mode=='login' %}display:none{% endif %}">
+
+          <div class="field">
+            <label class="field__label" for="reg-username">USERNAME</label>
+            <div class="field__input-wrap">
+              <span class="field__icon">◈</span>
+              <input class="field__input" type="text" id="reg-username"
+                     placeholder="Choose a username" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="reg-email">EMAIL</label>
+            <div class="field__input-wrap">
+              <span class="field__icon">✦</span>
+              <input class="field__input" type="email" id="reg-email"
+                     placeholder="your@email.com" autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="reg-password">PASSWORD</label>
+            <div class="field__input-wrap">
+              <span class="field__icon">◉</span>
+              <input class="field__input" type="password" id="reg-password"
+                     placeholder="Create a password" autocomplete="new-password" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="reg-confirm">CONFIRM PASSWORD</label>
+            <div class="field__input-wrap">
+              <span class="field__icon">◉</span>
+              <input class="field__input" type="password" id="reg-confirm"
+                     placeholder="Repeat your password" autocomplete="new-password" />
+            </div>
+          </div>
+
+          <button class="auth-btn auth-btn--green" id="btn-register" onclick="submitRegister()">
+            CREATE ACCOUNT
+          </button>
+        </div><!-- /register form -->
+
+      </div><!-- /auth-card -->
+    </div><!-- /right panel -->
+
+  </div><!-- /auth-page -->
+
+  <!-- Global JS for background particles -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  <!-- Auth-specific JS (form submit, tab switching, validation) -->
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+  <!-- Pass active mode to JS -->
+  <script>
+    // Set initial active tab based on server-rendered mode
+    window.__authMode = "{{ mode }}";
+  </script>
+
+</body>
+</html>

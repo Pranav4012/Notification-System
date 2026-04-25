@@ -1,0 +1,543 @@
+/* =============================================================================
+   base.css — Global Styles
+   Covers: CSS variables · reset · animated background · sidebar ·
+           top bar · shared card/badge/empty-state components.
+   Imported by every page (via base.html and auth.html).
+   Page-specific styles live in their own CSS files.
+============================================================================= */
+
+
+/* ─────────────────────────────────────────────────────────────
+   1. CSS CUSTOM PROPERTIES  (design tokens)
+───────────────────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --clr-bg-deep   : #04040f;
+  --clr-bg-dark   : #080818;
+  --clr-bg-card   : #0d0d22;
+  --clr-bg-input  : rgba(8, 8, 28, 0.8);
+
+  /* Brand colours */
+  --clr-purple     : #7c3aed;
+  --clr-purple-lt  : #a78bfa;
+  --clr-purple-dk  : #4c1d95;
+  --clr-cyan       : #06b6d4;
+  --clr-green      : #10b981;
+  --clr-orange     : #f59e0b;
+  --clr-red        : #ef4444;
+
+  /* Text */
+  --clr-text       : #e2e2ff;
+  --clr-text-dim   : #8b8bcc;
+  --clr-text-muted : #4b4b7a;
+
+  /* Borders */
+  --clr-border     : rgba(124, 58, 237, 0.20);
+  --clr-border-hi  : rgba(124, 58, 237, 0.55);
+
+  /* Typography */
+  --font-display   : 'Orbitron',        sans-serif;
+  --font-body      : 'Rajdhani',        sans-serif;
+  --font-mono      : 'Share Tech Mono', monospace;
+
+  /* Layout */
+  --sidebar-width  : 264px;
+  --topbar-height  : 62px;
+  --radius-card    : 16px;
+  --radius-input   : 10px;
+  --radius-btn     : 10px;
+
+  /* Transitions */
+  --ease           : cubic-bezier(.4, 0, .2, 1);
+  --dur            : 0.25s;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   2. RESET
+───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html   { font-size: 16px; scroll-behavior: smooth; }
+body   {
+  font-family : var(--font-body);
+  background  : var(--clr-bg-deep);
+  color       : var(--clr-text);
+  min-height  : 100vh;
+  overflow-x  : hidden;
+}
+
+a              { color: var(--clr-purple-lt); text-decoration: none; }
+a:hover        { color: white; }
+button, input,
+textarea, select { font-family: var(--font-body); }
+img, svg       { display: block; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   3. ANIMATED BACKGROUND
+   Three layers: star field · nebula blobs · perspective grid
+───────────────────────────────────────────────────────────── */
+.bg-canvas {
+  position : fixed;
+  inset     : 0;
+  z-index   : 0;
+  pointer-events : none;
+  overflow  : hidden;
+}
+
+/* — Star field — */
+.bg-stars {
+  position : absolute;
+  inset     : 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at  8% 12%, rgba(167,139,250,.9) 0%, transparent 100%),
+    radial-gradient(1px   1px   at 22% 58%, rgba(167,139,250,.5) 0%, transparent 100%),
+    radial-gradient(2px   2px   at 38% 28%, white 0%, transparent 100%),
+    radial-gradient(1px   1px   at 53% 79%, rgba(167,139,250,.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 68%  9%, white 0%, transparent 100%),
+    radial-gradient(2px   2px   at 79% 48%, rgba(124,58,237,.9)  0%, transparent 100%),
+    radial-gradient(1px   1px   at 89% 68%, rgba(167,139,250,.7) 0%, transparent 100%),
+    radial-gradient(1px   1px   at 14% 88%, white 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 43%, rgba(6,182,212,.6)  0%, transparent 100%),
+    radial-gradient(1px   1px   at 33%  4%, rgba(167,139,250,.5) 0%, transparent 100%);
+  animation: stars-twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes stars-twinkle {
+  from { opacity: .55; }
+  to   { opacity: 1;   }
+}
+
+/* — Nebula blobs — */
+.bg-nebula {
+  position      : absolute;
+  border-radius : 50%;
+  filter        : blur(90px);
+}
+.bg-nebula--1 {
+  width      : 640px; height: 640px;
+  background : radial-gradient(circle, rgba(124,58,237,.12), transparent 70%);
+  top: -160px; left: -120px;
+  animation  : nebula-drift 22s ease-in-out infinite alternate;
+}
+.bg-nebula--2 {
+  width      : 500px; height: 500px;
+  background : radial-gradient(circle, rgba(6,182,212,.07), transparent 70%);
+  top: 38%; right: -80px;
+  animation  : nebula-drift 30s ease-in-out infinite alternate-reverse;
+}
+.bg-nebula--3 {
+  width      : 420px; height: 420px;
+  background : radial-gradient(circle, rgba(76,29,149,.14), transparent 70%);
+  bottom: -80px; left: 38%;
+  animation  : nebula-drift 26s ease-in-out infinite alternate;
+}
+@keyframes nebula-drift {
+  from { transform: translate(0, 0) scale(1);    }
+  to   { transform: translate(36px,28px) scale(1.08); }
+}
+
+/* — Perspective grid overlay — */
+.bg-grid {
+  position : absolute;
+  inset     : 0;
+  background-image:
+    linear-gradient(rgba(124,58,237,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,.035) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* — Floating particles (injected by main.js) — */
+.bg-particles { position: absolute; inset: 0; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   4. SIDEBAR
+───────────────────────────────────────────────────────────── */
+.sidebar {
+  position   : fixed;
+  inset-block: 0;
+  left       : 0;
+  width      : var(--sidebar-width);
+  background : rgba(8, 8, 28, 0.96);
+  border-right: 1px solid var(--clr-border);
+  backdrop-filter: blur(24px);
+  z-index    : 200;
+  display    : flex;
+  flex-direction: column;
+  transition : transform var(--dur) var(--ease);
+}
+
+/* Logo row */
+.sidebar__logo {
+  display     : flex;
+  align-items : center;
+  gap         : 10px;
+  padding     : 22px 18px 16px;
+  border-bottom: 1px solid var(--clr-border);
+}
+.sidebar__logo-icon {
+  font-size : 26px;
+  filter    : drop-shadow(0 0 10px var(--clr-purple));
+}
+.sidebar__logo-main {
+  display      : block;
+  font-family  : var(--font-display);
+  font-size    : 14px;
+  font-weight  : 900;
+  letter-spacing: 3px;
+  color        : white;
+}
+.sidebar__logo-sub {
+  display      : block;
+  font-family  : var(--font-display);
+  font-size    : 10px;
+  letter-spacing: 4px;
+  color        : var(--clr-purple-lt);
+}
+
+/* Mascot character block */
+.sidebar__mascot {
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  padding        : 14px 16px;
+  border-bottom  : 1px solid var(--clr-border);
+}
+.mascot__bubble {
+  background     : rgba(124,58,237,.13);
+  border         : 1px solid var(--clr-border);
+  border-radius  : 12px 12px 12px 0;
+  padding        : 8px 12px;
+  font-size      : 11px;
+  color          : var(--clr-purple-lt);
+  line-height    : 1.5;
+  text-align     : center;
+  margin-bottom  : 10px;
+  animation      : bubble-float 3.5s ease-in-out infinite;
+}
+.mascot__svg {
+  width  : 108px;
+  filter : drop-shadow(0 0 14px rgba(124,58,237,.4));
+  animation: char-float 4.5s ease-in-out infinite;
+}
+@keyframes bubble-float {
+  0%, 100% { transform: translateY(0);   }
+  50%      { transform: translateY(-6px);}
+}
+@keyframes char-float {
+  0%, 100% { transform: translateY(0) rotate(-0.8deg); }
+  50%      { transform: translateY(-10px) rotate(0.8deg); }
+}
+
+/* Nav links */
+.sidebar__nav {
+  flex    : 1;
+  padding : 14px 12px;
+  display : flex;
+  flex-direction: column;
+  gap     : 4px;
+}
+.nav-link {
+  display     : flex;
+  align-items : center;
+  gap         : 10px;
+  padding     : 12px 14px;
+  border-radius: 10px;
+  color       : var(--clr-text-dim);
+  font-size   : 14px;
+  font-weight : 600;
+  letter-spacing: 1px;
+  border-left : 3px solid transparent;
+  transition  : all var(--dur) var(--ease);
+}
+.nav-link:hover {
+  background : rgba(124,58,237,.1);
+  color      : var(--clr-purple-lt);
+  transform  : translateX(4px);
+}
+.nav-link--active {
+  background : linear-gradient(90deg, rgba(124,58,237,.22), rgba(124,58,237,.04));
+  border-left-color: var(--clr-purple);
+  color      : var(--clr-purple-lt);
+}
+.nav-link__icon { font-size: 15px; }
+.nav-link--danger         { color: #7f1d1d; }
+.nav-link--danger:hover   { background: rgba(239,68,68,.1); color: var(--clr-red); }
+
+/* User badge at bottom */
+.sidebar__user {
+  display     : flex;
+  align-items : center;
+  gap         : 10px;
+  padding     : 16px 18px;
+  border-top  : 1px solid var(--clr-border);
+}
+.user-badge__avatar {
+  width        : 36px;
+  height       : 36px;
+  border-radius: 50%;
+  background   : linear-gradient(135deg, var(--clr-purple), var(--clr-cyan));
+  display      : flex;
+  align-items  : center;
+  justify-content: center;
+  font-family  : var(--font-display);
+  font-weight  : 800;
+  font-size    : 14px;
+  color        : white;
+  flex-shrink  : 0;
+}
+.user-badge__name {
+  font-size   : 13px;
+  font-weight : 700;
+  color       : white;
+}
+.user-badge__role {
+  font-size      : 10px;
+  font-family    : var(--font-mono);
+  letter-spacing : 1px;
+  color          : var(--clr-purple-lt);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   5. MAIN WRAPPER & TOP BAR
+───────────────────────────────────────────────────────────── */
+.main-wrap {
+  margin-left : var(--sidebar-width);
+  min-height  : 100vh;
+  position    : relative;
+  z-index     : 1;
+  transition  : margin-left var(--dur) var(--ease);
+}
+
+.topbar {
+  position        : sticky;
+  top             : 0;
+  z-index         : 100;
+  display         : flex;
+  align-items     : center;
+  gap             : 16px;
+  padding         : 0 28px;
+  height          : var(--topbar-height);
+  background      : rgba(8,8,28,.85);
+  border-bottom   : 1px solid var(--clr-border);
+  backdrop-filter : blur(14px);
+}
+.topbar__menu-btn {
+  background    : none;
+  border        : 1px solid var(--clr-border);
+  border-radius : 7px;
+  padding       : 5px 10px;
+  color         : var(--clr-text-dim);
+  font-size     : 18px;
+  cursor        : pointer;
+  transition    : all var(--dur) var(--ease);
+}
+.topbar__menu-btn:hover { border-color: var(--clr-purple); color: var(--clr-purple-lt); }
+
+.topbar__title {
+  flex         : 1;
+  font-family  : var(--font-display);
+  font-size    : 14px;
+  font-weight  : 800;
+  letter-spacing: 3px;
+  color        : white;
+}
+.topbar__status { display: flex; align-items: center; gap: 8px; }
+.topbar__status-dot {
+  width         : 8px;
+  height        : 8px;
+  border-radius : 50%;
+  background    : var(--clr-green);
+  box-shadow    : 0 0 8px var(--clr-green);
+  animation     : status-pulse 2s ease-in-out infinite;
+}
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; transform: scale(1);    }
+  50%      { opacity: .6; transform: scale(.82); }
+}
+.topbar__status-text {
+  font-family    : var(--font-mono);
+  font-size      : 11px;
+  letter-spacing : 1px;
+  color          : var(--clr-green);
+}
+
+/* Page content padding */
+.page-content { padding: 28px; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   6. SHARED CARD COMPONENT
+───────────────────────────────────────────────────────────── */
+.card {
+  background      : rgba(13,13,34,.82);
+  border          : 1px solid var(--clr-border);
+  border-radius   : var(--radius-card);
+  backdrop-filter : blur(10px);
+  overflow        : hidden;
+}
+.card__header {
+  display         : flex;
+  align-items     : center;
+  justify-content : space-between;
+  padding         : 18px 24px;
+  border-bottom   : 1px solid var(--clr-border);
+}
+.card__title {
+  font-family    : var(--font-display);
+  font-size      : 12px;
+  font-weight    : 700;
+  letter-spacing : 2px;
+  color          : var(--clr-purple-lt);
+}
+.card__link {
+  font-family    : var(--font-mono);
+  font-size      : 12px;
+  color          : var(--clr-purple-lt);
+}
+.card__link:hover { color: white; }
+.card__body { padding: 20px 24px; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   7. SHARED FORM FIELD COMPONENTS
+   Used by auth.css, send.css, and any form page.
+───────────────────────────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field__label {
+  font-family    : var(--font-mono);
+  font-size      : 11px;
+  letter-spacing : 2px;
+  color          : var(--clr-text-dim);
+}
+.req { color: var(--clr-purple-lt); }
+
+/* Input row (icon + input) */
+.field__input-wrap { position: relative; }
+.field__icon {
+  position   : absolute;
+  left       : 14px;
+  top        : 50%;
+  transform  : translateY(-50%);
+  color      : var(--clr-purple);
+  font-size  : 14px;
+  z-index    : 1;
+  pointer-events: none;
+}
+.field__input {
+  width          : 100%;
+  padding        : 12px 14px 12px 40px;
+  background     : var(--clr-bg-input);
+  border         : 1px solid var(--clr-border);
+  border-radius  : var(--radius-input);
+  color          : var(--clr-text);
+  font-size      : 14px;
+  outline        : none;
+  transition     : border-color var(--dur) var(--ease),
+                   box-shadow   var(--dur) var(--ease);
+}
+.field__input:focus {
+  border-color : var(--clr-purple);
+  background   : rgba(13,13,34,.9);
+  box-shadow   : 0 0 0 3px rgba(124,58,237,.12);
+}
+.field__input::placeholder { color: var(--clr-text-muted); }
+
+/* datetime-local dark theme */
+.field__input--datetime { color-scheme: dark; }
+
+/* Textarea */
+.field__textarea {
+  width          : 100%;
+  padding        : 12px 14px;
+  background     : var(--clr-bg-input);
+  border         : 1px solid var(--clr-border);
+  border-radius  : var(--radius-input);
+  color          : var(--clr-text);
+  font-size      : 14px;
+  line-height    : 1.65;
+  resize         : vertical;
+  outline        : none;
+  transition     : border-color var(--dur) var(--ease),
+                   box-shadow   var(--dur) var(--ease);
+}
+.field__textarea:focus {
+  border-color : var(--clr-purple);
+  background   : rgba(13,13,34,.9);
+  box-shadow   : 0 0 0 3px rgba(124,58,237,.12);
+}
+.field__textarea::placeholder { color: var(--clr-text-muted); }
+
+
+/* ─────────────────────────────────────────────────────────────
+   8. STATUS BADGE  (shared across dashboard + history)
+───────────────────────────────────────────────────────────── */
+.badge {
+  display        : inline-block;
+  padding        : 3px 11px;
+  border-radius  : 20px;
+  font-family    : var(--font-mono);
+  font-size      : 10px;
+  font-weight    : 700;
+  letter-spacing : 1px;
+}
+.badge--sent      { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3);  color: #34d399; }
+.badge--failed    { background: rgba(239,68,68,.15);  border: 1px solid rgba(239,68,68,.3);   color: #f87171; }
+.badge--scheduled { background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.3);  color: #fbbf24; }
+.badge--pending   { background: rgba(107,114,128,.15);border: 1px solid rgba(107,114,128,.3); color: #9ca3af; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   9. QUICK ACTION BUTTONS  (shared, dashboard + history empty state)
+───────────────────────────────────────────────────────────── */
+.qaction {
+  display      : flex;
+  align-items  : center;
+  gap          : 10px;
+  padding      : 12px 16px;
+  border-radius: 10px;
+  font-size    : 13px;
+  font-weight  : 700;
+  letter-spacing: .8px;
+  border       : 1px solid transparent;
+  transition   : all var(--dur) var(--ease);
+  cursor       : pointer;
+}
+.qaction:hover { transform: translateX(5px); }
+.qaction--purple { background: rgba(124,58,237,.18); border-color: rgba(124,58,237,.4); color: var(--clr-purple-lt); }
+.qaction--purple:hover { background: rgba(124,58,237,.28); color: white; }
+.qaction--orange { background: rgba(245,158,11,.1);  border-color: rgba(245,158,11,.3); color: #fbbf24; }
+.qaction--orange:hover { background: rgba(245,158,11,.2); }
+.qaction--cyan   { background: rgba(6,182,212,.1);   border-color: rgba(6,182,212,.3);  color: #22d3ee; }
+.qaction--cyan:hover { background: rgba(6,182,212,.2); }
+.qaction--red    { background: rgba(239,68,68,.1);   border-color: rgba(239,68,68,.3);  color: #f87171; }
+.qaction--red:hover { background: rgba(239,68,68,.2); }
+
+
+/* ─────────────────────────────────────────────────────────────
+   10. EMPTY STATE  (shared)
+───────────────────────────────────────────────────────────── */
+.empty-state {
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  padding        : 52px 24px;
+  text-align     : center;
+}
+.empty-state__icon  { font-size: 52px; margin-bottom: 16px; }
+.empty-state__title { font-family: var(--font-display); font-size: 15px; color: var(--clr-text-dim); margin-bottom: 8px; }
+.empty-state__text  { color: var(--clr-text-muted); font-size: 14px; }
+
+
+/* ─────────────────────────────────────────────────────────────
+   11. RESPONSIVE — collapse sidebar on mobile
+───────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .sidebar               { transform: translateX(-100%); }
+  .sidebar.sidebar--open { transform: translateX(0); }
+  .main-wrap             { margin-left: 0; }
+  .page-content          { padding: 16px; }
+}
